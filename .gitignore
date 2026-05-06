@@ -1,0 +1,13 @@
+# виртуальное окружение
+venv/
+.env/
+
+# кеш python
+__pycache__/
+*.pyc
+
+# тесты
+.pytest_cache/
+
+# IDE
+.idea/
