@@ -4,6 +4,10 @@ from tabulate import tabulate
 from scripts.utils import read_csv_files
 from scripts.clickbait import ClickbaitReport
 
+REPORTS = {
+    "clickbait": ClickbaitReport,
+}
+
 def main():
     """
     Точка входа в CLI-приложение.
@@ -13,19 +17,24 @@ def main():
     """
     parser = argparse.ArgumentParser()
     parser.add_argument("--files", nargs="+", required=True)
-    parser.add_argument("--report", required=False)
+    parser.add_argument("--report", required=True)
+    parser.add_argument("--export", required=False)
 
     args = parser.parse_args()
 
     data = read_csv_files(args.files)
 
-    report = ClickbaitReport(data)
+    report_class = REPORTS.get(args.report)
+    if not report_class:
+        raise ValueError(f"Unknown report: {args.report}")
+
+    report = report_class(data)
     result = report.generate()
 
     print(tabulate(result, headers="keys", tablefmt="grid", showindex=False))
 
-    if args.report:
-        output_file = f"{args.report}.csv"
+    if args.export:
+        output_file = f"{args.export}.csv"
         result.to_csv(output_file, index=False)
         print(f"\nОтчёт сохранен в файл: {output_file}")
 
